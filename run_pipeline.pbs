@@ -1,0 +1,158 @@
+#!/bin/bash
+
+#PBS -N xT_additionalVAF0.2_AcrossDepths
+#PBS -P xw67
+#PBS -q normalbw
+#PBS -l ncpus=1
+#PBS -l mem=4GB
+#PBS -l walltime=48:00:00
+#PBS -M ndeshpande@ccia.org.au
+#PBS -m ae
+#PBS -j oe
+#PBS -l storage=gdata/ew19+gdata/ug9+gdata/if89+scratch/xw67+scratch/ew19
+
+# Load nextflow module
+module load java/jdk-17.0.2 nextflow/24.04.1
+
+cd $PBS_O_WORKDIR
+
+mkdir -p cache_dirs/{singularity_cache,nextflow_singularity_cache,singularity_temp}
+
+export CACHE_BASE=$(pwd)/cache_dirs
+export SINGULARITY_CACHEDIR="$CACHE_BASE/singularity_cache"
+export NXF_SINGULARITY_CACHEDIR="$CACHE_BASE/nextflow_singularity_cache"
+export SINGULARITY_TMPDIR="$CACHE_BASE/singularity_temp"
+
+export SINGULARITY_MOUNT_TIMEOUT=900
+export NXF_JAVA_OPTIONS="-Xmx120G"  # Adjust as needed
+
+
+
+# Samplesheet
+#SAMPLES_FILE="samplesheet_June2_debug.csv"
+#SAMPLES_FILE="sample_longRead_candidates.csv"
+#SAMPLES_FILE="samplesheet_batch_6.csv"
+#SAMPLES_FILE="samplesheet_batch_45.csv"
+#SAMPLES_FILE="samplesheet_release_33.txt"
+
+# Solid Tumor (ST) set1 
+#SAMPLES_FILE="/scratch/ew19/nandan/datasets/20062025/solid_tumor/samplesheet_ST_20062025_head.csv"
+#SAMPLES_FILE="/scratch/ew19/nandan/datasets/20062025/solid_tumor/samplesheet_ST_20062025.csv"
+#SAMPLES_FILE="sampleSheet_debug_highNumbersFromxTea_gencode33.txt"
+
+# NB 
+# SET2 - redux
+#SAMPLES_FILE="samplesheet_NB_set2.csv"
+#SAMPLES_FILE="samplesheet.debug_NB_set2.csv"
+# Anti-somatic
+#SAMPLES_FILE="/scratch/ew19/nandan/datasets/reprocessed_data_from_Angela/030725_NB_redux_processing/samplesheet_NB_set2_antiSomatic_presentFiles.csv"
+
+# SET3 - redux
+#SAMPLES_FILE="/scratch/ew19/nandan/datasets/reprocessed_data_from_Angela/030725_NB_redux_processing/samplesheet_NB_set3_without_problematicSamplesAndmissingFiles.csv"
+
+# SET4 - redux
+#SAMPLES_FILE="/scratch/ew19/nandan/datasets/reprocessed_data_from_Angela/030725_NB_redux_processing/samplesheet_NB_set4_without_problematicSamplesAndmissingFiles.csv"
+
+# SET5 
+#SAMPLES_FILE="/scratch/ew19/nandan/datasets/reprocessed_data_from_Angela/030725_NB_redux_processing/samplesheet_NB_set5_without_problematicSamplesAndmissingFiles.csv"
+
+
+# SET 3 and SET4 Anti-somati
+#SAMPLES_FILE="/scratch/ew19/nandan/datasets/reprocessed_data_from_Angela/030725_NB_redux_processing/samplesheet_NB_set3And4_without_problematicSamplesAndmissingFiles_antiSomatic.csv"
+
+# SET 5 Anti-somatic
+#SAMPLES_FILE="/scratch/ew19/nandan/datasets/reprocessed_data_from_Angela/030725_NB_redux_processing/samplesheet_NB_set5_without_problematicSamplesAndmissingFiles_antiSomatic.csv"
+
+# SET 6 ALL Single tumor pending
+#SAMPLES_FILE="/scratch/ew19/nandan/datasets/reprocessed_data_from_Angela/280725_NB_redux_catchMultipleTSamples_issue/bams/samplesheet_NB_singleTumor_NotProcessed_without_problematicSamplesAndmissingFiles.csv"
+
+# SET 6  Anti-somatic
+#SAMPLES_FILE="/scratch/ew19/nandan/datasets/reprocessed_data_from_Angela/280725_NB_redux_catchMultipleTSamples_issue/samplesheet_NB_singleTumor_NotProcessed_without_problematicSamplesAndmissingFiles_antiSomatic.csv"
+
+
+# testing HG008-T_truthset 
+#SAMPLES_FILE="/scratch/ew19/nandan/tools/bamsurgeon/bamsurgeon/TESTING_somatic_HG008-T_truthset/samplessheet_HG008-T_truthset.csv"
+
+# tool speicific L1s in bam
+#SAMPLES_FILE="/scratch/ew19/nandan/tools/bamsurgeon/bamsurgeon/samplessheet_toolSpecific_L1s.txt"
+
+# RetroNet - compare the illumina bams T/N as provided (no bamsurgon involvement) - and check which LINEs pop-up
+#SAMPLES_FILE="/scratch/ew19/nandan/tools/bamsurgeon/bamsurgeon/HG008_Retronet_Illumina/samplessheet_HG008_Retronet_Illumina.csv"
+
+#SAMPLES_FILE="/scratch/ew19/nandan/datasets/reprocessed_data_from_Angela/080925_ST_checkFlow_dbToSampleSheet/filtered_samplesheet.csv"
+#SAMPLES_FILE="/scratch/ew19/nandan/tools/bamsurgeon/bamsurgeon/HG008_Retronet_Illumina/downsample_tumors/downsampled/samplesheet_HG008_downsamples.csv"
+
+
+
+#SAMPLES_FILE="samplesheet_xTea_bamnsurgon_pilot.csv"
+#SAMPLES_FILE="samplesheet_xTea_bamnsurgon_pilot_s50Per.csv"
+#SAMPLES_FILE="samplesheet_xTea_bamnsurgon_200925_defaultVAF.csv"
+#SAMPLES_FILE="samplesheet_xTea_bamnsurgon_200925_VAF_range.csv"
+#SAMPLES_FILE="samplesheet_xTea_bamnsurgon_200925_VAF_01To03_range.csv"
+
+# ISSUE with canonical ! Need to check
+#SAMPLES_FILE="samplesheet_xTea_bamnsurgon_canonical_defaultVAF.csv"
+
+#SAMPLES_FILE="samplesheet_for_T90X_germlineRun.csv"
+
+# Run TN L1 only
+#nextflow run main.nf -resume --samples "$SAMPLES_FILE"
+#SAMPLES_FILE="samplesheet_03-0056.csv"
+
+OUTROOT="xTea_additionalVAF0.2_AcrossDepths"
+OUTDIR="${OUTROOT}"
+mkdir -p "$OUTDIR"
+
+
+#SAMPLES_FILE="/scratch/ew19/nandan/tools/bamsurgeon_spiking_Nov2025/samplesheets/oncoanalyser_redux.csv"
+#SAMPLES_FILE="/scratch/ew19/nandan/tools/bamsurgeon_spiking_Nov2025/samplesheets/decoy_redux.csv"
+#SAMPLES_FILE="/scratch/ew19/nandan/tools/bamsurgeon_spiking_Nov2025/samplesheets/oncoanalyser_redux_1500.csv"
+#SAMPLES_FILE="/scratch/ew19/nandan/tools/bamsurgeon_spiking_Nov2025/samplesheets/oncoanalyser_redux_combinedSpikes_vafsD0305.csv"
+#SAMPLES_FILE="/scratch/ew19/nandan/tools/bamsurgeon_spiking_Nov2025/samplesheets/oncoanalyser_redux_Run1bwa1OrigEvnents_and_Run2sSpiked.csv"
+
+#SAMPLES_FILE="/scratch/ew19/nandan/tools/bamsurgeon_spiking_Nov2025/samplesheets/oncoanalyser_redux_subset_chr19_22.csv"
+#SAMPLES_FILE="/scratch/ew19/nandan/tools/bamsurgeon_spiking_Nov2025/samplesheets/oncoanalyser_redux_spiked_REMAPPED_whitelist_bwa1_vafs.csv"
+#SAMPLES_FILE="/scratch/ew19/nandan/tools/bamsurgeon_spiking_Nov2025/samplesheets/oncoanalyser_redux_spiked_REMAPPED_whitelist_bwa1_vaf1_debug.csv"
+#SAMPLES_FILE="/scratch/ew19/nandan/tools/bamsurgeon_spiking_Nov2025/samplesheets/oncoanalyser_redux_spiked_HG008_bwa1_mampped_origSpikes.csv"
+#SAMPLES_FILE="/scratch/ew19/nandan/tools/bamsurgeon_spiking_Nov2025/samplesheets/oncoanalyser_redux_spiked_HG008_bwa1_mampped_REMAPPED_whitelist.csv"
+
+# GO BACK and check HG002 germline : 22112025 : use the bwa1 normal bam in the samplesheet below - Run xTea in normal mode 
+	# Issues observed in identifying Somatic L1 hits for this HG002 aligned bam.. Does the same relfect in germline mode?. If so , issue is with the bam?
+	# if reasonable numbers are observed cross check the germline L1s with the xTea paper truthset
+		# TO confirm that the xTEa truthset are indeed present in the aligned HG002 bam
+#SAMPLES_FILE="/scratch/ew19/nandan/tools/bamsurgeon_spiking_Nov2025/samplesheets/oncoanalyser_redux_for_germline_run.csv"
+#SAMPLES_FILE="/scratch/ew19/nandan/tools/bamsurgeon_spiking_Nov2025_refinedApproach/samplesheets/oncoanalyserRef_xTea_totalRecall_displaced_L1.events.displaced.csv"
+
+# HG008 spiked with the same sequences as above
+#SAMPLES_FILE="/scratch/ew19/nandan/tools/bamsurgeon_spiking_Nov2025_refinedApproach/samplesheets/oncoanalyserRef_xTea_totalRecall_displaced_L1.events.displaced_HG008.csv"
+
+# DID NOT RUN
+#SAMPLES_FILE="/scratch/ew19/nandan/tools/bamsurgeon_spiking_Nov2025_refinedApproach/samplesheets/oncoanalyserRef_xTea_totalRecall_displaced_L1.events.displaced_HG008_restVAFs.csv"
+
+# INSTEAD RUNNING
+#SAMPLES_FILE="/scratch/ew19/nandan/tools/bamsurgeon_spiking_Nov2025_refinedApproach/samplesheets/oncoanalyserRef_xTea_totalRecall_displaced_L1.events.displaced_HG008_Pt02Pt06.csv"
+#SAMPLES_FILE="/scratch/ew19/nandan/tools/bamsurgeon_spiking_Nov2025_refinedApproach/samplesheets/oncoanalyserRef_xTea_totalRecall_displaced_L1.events.displaced_HG008_0Pt257.csv"
+
+
+# DECEMBER 2025 analysis
+# 
+
+#SAMPLES_FILE="/scratch/ew19/nandan/tools/bamsurgeon_spiking_Dec2025/samplesheet/samplesheet_xTea_HG008-T-bam-spiked_restVAFs.csv"
+
+#SAMPLES_FILE="/scratch/ew19/nandan/nextflow/bitbucket_RUNS_START_JUNE2025/run_oncoanalyser/iter2_check_90X_unmodified_bam/samplesheet_xTea_tR.csv"
+#SAMPLES_FILE="/scratch/ew19/nandan/nextflow/bitbucket_RUNS_START_JUNE2025/run_oncoanalyser/iter2_check_90X_unmodified_bam/samplesheet_xTea_tR_T_90x.noUR_spiked.7.csv"
+
+#SAMPLES_FILE="/scratch/ew19/nandan/nextflow/bitbucket_RUNS_START_JUNE2025/run_oncoanalyser/iter2_check_90X_unmodified_bam/samplesheet_xTea_tR_T_90x.noUR_spiked.RESTVAFs.csv"
+#SAMPLES_FILE="/scratch/ew19/nandan/nextflow/bitbucket_RUNS_START_JUNE2025/run_oncoanalyser/iter4_30X_unmodified_bam/samplesheet_xTea_tR_T_30x.noUR_spiked.ALL_VAFs.csv"
+
+#SAMPLES_FILE="/scratch/ew19/nandan/nextflow/bitbucket_RUNS_START_JUNE2025/run_oncoanalyser/iter3_60X_unmodified_bam/samplesheet_xTea_tR_T_60x.noUR_spiked.ALL_VAFs.csv"
+SAMPLES_FILE="/scratch/ew19/nandan/nextflow/bitbucket_RUNS_START_JUNE2025/run_oncoanalyser/samplesheet_xTea_tR_T_906030X_additionalVAF0.2.csv"
+
+
+
+nextflow run main.nf -resume --samples "$SAMPLES_FILE" \
+        -with-trace "${OUTDIR}/trace.tsv" \
+        -with-report "${OUTDIR}/report.html" \
+        -with-timeline "${OUTDIR}/timeline.html"
+
+
